@@ -1,8 +1,18 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Kubernetes Demo App</title>
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>Kubernetes Datadog Sandbox</title>
+
+  <!-- Loads the local Datadog RUM configuration -->
+  <script src="/rum-config.js"></script>
+
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -10,41 +20,96 @@
       max-width: 700px;
       margin: auto;
     }
+
     button {
       padding: 10px 16px;
       font-size: 16px;
       cursor: pointer;
     }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
     pre {
       background: #f4f4f4;
       padding: 16px;
       border-radius: 8px;
       overflow-x: auto;
+      min-height: 60px;
+      white-space: pre-wrap;
     }
   </style>
 </head>
-<body>
-  <h1>🚀 Kubernetes Demo App</h1>
-  <p>This frontend will call the Node.js API.</p>
 
-  <button onclick="callBackend()">Call Backend</button>
+<body>
+  <h1>🚀 Kubernetes Datadog Sandbox</h1>
+
+  <p>
+    This frontend calls the Node.js API, which then calls the Python service.
+  </p>
+
+  <button
+    id="call-backend"
+    type="button"
+    onclick="callBackend()"
+  >
+    Call Backend
+  </button>
 
   <h2>Response:</h2>
+
   <pre id="output">No response yet...</pre>
 
   <script>
-    const API_URL = "/api/process";
+    /*
+      The Node.js Service must be port-forwarded:
+
+      kubectl port-forward service/node-api 3000:3000
+    */
+    const API_URL = "http://localhost:3000/process";
 
     async function callBackend() {
       const output = document.getElementById("output");
+      const button = document.getElementById("call-backend");
+
       output.textContent = "Loading...";
+      button.disabled = true;
 
       try {
         const response = await fetch(API_URL);
+
+        if (!response.ok) {
+          throw new Error(
+            `Backend returned HTTP ${response.status}`
+          );
+        }
+
+        const contentType =
+          response.headers.get("content-type") || "";
+
+        if (!contentType.includes("application/json")) {
+          const responseText = await response.text();
+
+          throw new Error(
+            "Backend returned a non-JSON response:\n\n" +
+            responseText.substring(0, 200)
+          );
+        }
+
         const data = await response.json();
-        output.textContent = JSON.stringify(data, null, 2);
+
+        output.textContent =
+          JSON.stringify(data, null, 2);
       } catch (error) {
-        output.textContent = "Error: " + error.message;
+        output.textContent =
+          "Error calling backend:\n\n" +
+          error.message +
+          "\n\nMake sure this command is running:\n" +
+          "kubectl port-forward service/node-api 3000:3000";
+      } finally {
+        button.disabled = false;
       }
     }
   </script>
