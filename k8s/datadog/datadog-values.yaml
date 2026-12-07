@@ -1,0 +1,34 @@
+datadog:
+  apiKeyExistingSecret: datadog-secret
+
+  clusterName: ali-k8s-sandbox
+
+  site: datadoghq.com
+
+  tags:
+    - "env:dev"
+    - "project:kubernetes-sandbox"
+
+  kubelet:
+    useApiServer: true
+
+  env:
+    - name: DD_HOSTNAME
+      valueFrom:
+        fieldRef:
+          fieldPath: spec.nodeName
+
+  apm:
+    socketEnabled: true
+    portEnabled: false
+    socketPath: /var/run/datadog/apm.socket
+    hostSocketPath: /var/run/datadog
+
+    instrumentation:
+      enabled: false
+
+clusterAgent:
+  enabled: true
+
+  admissionController:
+    enabled: false

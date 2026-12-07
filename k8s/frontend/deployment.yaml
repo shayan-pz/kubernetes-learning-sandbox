@@ -1,20 +1,48 @@
 apiVersion: apps/v1
 kind: Deployment
+
 metadata:
   name: frontend
+  labels:
+    app: frontend
+    tags.datadoghq.com/env: "dev"
+    tags.datadoghq.com/service: "frontend"
+    tags.datadoghq.com/version: "1.2.2"
+
 spec:
   replicas: 1
+
   selector:
     matchLabels:
       app: frontend
+
   template:
     metadata:
       labels:
         app: frontend
+        tags.datadoghq.com/env: "dev"
+        tags.datadoghq.com/service: "frontend"
+        tags.datadoghq.com/version: "1.2.2"
+
     spec:
       containers:
         - name: frontend
-          image: aliparvizi832/frontend:v2
-          imagePullPolicy: IfNotPresent
+          image: aliparvizi832/frontend:v1.2.2
+          imagePullPolicy: Always
+
           ports:
             - containerPort: 80
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10

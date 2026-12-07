@@ -1,27 +1,63 @@
 apiVersion: apps/v1
 kind: Deployment
+
 metadata:
   name: python-service-deployment
+  labels:
+    app: python-service
+    tags.datadoghq.com/env: "dev"
+    tags.datadoghq.com/service: "python-service"
+    tags.datadoghq.com/version: "2.0.0"
+
 spec:
   replicas: 1
+
   selector:
     matchLabels:
       app: python-service
+
   template:
     metadata:
       labels:
         app: python-service
+        tags.datadoghq.com/env: "dev"
+        tags.datadoghq.com/service: "python-service"
+        tags.datadoghq.com/version: "2.0.0"
+
     spec:
       containers:
         - name: python-service
           image: aliparvizi832/python-service:v2
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
+
           ports:
             - containerPort: 5000
+
+          env:
+            - name: DD_TRACE_AGENT_URL
+              value: "unix:///var/run/datadog/apm.socket"
+
+            - name: DD_ENV
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['tags.datadoghq.com/env']
+
+            - name: DD_SERVICE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['tags.datadoghq.com/service']
+
+            - name: DD_VERSION
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['tags.datadoghq.com/version']
+
           volumeMounts:
-            - name: app-storage
-              mountPath: /data
+            - name: datadog-apm-socket
+              mountPath: /var/run/datadog
+
       volumes:
-        - name: app-storage
-          persistentVolumeClaim:
-            claimName: demo-pvc
+        - name: datadog-apm-socket
+          hostPath:
+            path: /var/run/datadog
+            type: DirectoryOrCreate

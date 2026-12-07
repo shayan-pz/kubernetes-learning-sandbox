@@ -1,43 +1,83 @@
 apiVersion: apps/v1
 kind: Deployment
+
 metadata:
   name: node-api
+  labels:
+    app: node-api
+    tags.datadoghq.com/env: "dev"
+    tags.datadoghq.com/service: "node-api"
+    tags.datadoghq.com/version: "1.2.0"
+
 spec:
   replicas: 3
+
   selector:
     matchLabels:
       app: node-api
+
   template:
     metadata:
       labels:
         app: node-api
+        tags.datadoghq.com/env: "dev"
+        tags.datadoghq.com/service: "node-api"
+        tags.datadoghq.com/version: "1.2.0"
+
     spec:
       containers:
         - name: node-api
-          image: aliparvizi832/node-api:v3
+          image: aliparvizi832/node-api:v1.2.0
           imagePullPolicy: Always
+
           ports:
             - containerPort: 3000
+
           env:
             - name: PYTHON_SERVICE_URL
               valueFrom:
                 configMapKeyRef:
                   name: node-config
                   key: PYTHON_SERVICE_URL
-            - name: API_KEY
+
+            - name: DD_TRACE_AGENT_URL
+              value: "unix:///var/run/datadog/apm.socket"
+
+            - name: DD_ENV
               valueFrom:
-                secretKeyRef:
-                  name: node-secret
-                  key: API_KEY
+                fieldRef:
+                  fieldPath: metadata.labels['tags.datadoghq.com/env']
+
+            - name: DD_SERVICE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['tags.datadoghq.com/service']
+
+            - name: DD_VERSION
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['tags.datadoghq.com/version']
+
+          volumeMounts:
+            - name: datadog-apm-socket
+              mountPath: /var/run/datadog
+
           livenessProbe:
             httpGet:
               path: /health
               port: 3000
             initialDelaySeconds: 5
             periodSeconds: 10
+
           readinessProbe:
             httpGet:
               path: /health
               port: 3000
             initialDelaySeconds: 5
             periodSeconds: 10
+
+      volumes:
+        - name: datadog-apm-socket
+          hostPath:
+            path: /var/run/datadog
+            type: DirectoryOrCreate

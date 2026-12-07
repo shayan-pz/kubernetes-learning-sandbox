@@ -1,27 +1,35 @@
-# Ignore Helm learning section
+# Separate Helm learning project
 helm/
 
-# Secrets
+# Datadog RUM local configuration
+# Commit rum-config.example.js, but not the real local configuration.
+frontend/rum-config.js
+
+# Secrets and environment files
 .env
 *.env
 secrets.yaml
 *-secret.yaml
+k8s/datadog/.env
+k8s/datadog/datadog-secret.yaml
 
-# Node.js
+# Node.js dependencies and logs
 node_modules/
-npm-debug.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# Python
+# Python temporary files and virtual environments
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
 venv/
 
-# Logs
+# Application logs
 *.log
 
-# OS files
+# macOS files
 .DS_Store
 
-# Kubernetes temporary output
+# Generated Kubernetes and Helm output
 rendered.yaml
