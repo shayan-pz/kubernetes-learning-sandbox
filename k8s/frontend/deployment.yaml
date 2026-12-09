@@ -33,6 +33,12 @@ spec:
           ports:
             - containerPort: 80
 
+          volumeMounts:
+            - name: rum-config
+              mountPath: /usr/share/nginx/html/rum-config.js
+              subPath: rum-config.js
+              readOnly: true
+
           readinessProbe:
             httpGet:
               path: /
@@ -46,3 +52,11 @@ spec:
               port: 80
             initialDelaySeconds: 5
             periodSeconds: 10
+
+      volumes:
+        - name: rum-config
+          configMap:
+            name: rum-config
+            items:
+              - key: rum-config.js
+                path: rum-config.js
