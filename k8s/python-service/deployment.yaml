@@ -7,7 +7,7 @@ metadata:
     app: python-service
     tags.datadoghq.com/env: "dev"
     tags.datadoghq.com/service: "python-service"
-    tags.datadoghq.com/version: "2.0.0"
+    tags.datadoghq.com/version: "2.1.0"
 
 spec:
   replicas: 1
@@ -22,12 +22,12 @@ spec:
         app: python-service
         tags.datadoghq.com/env: "dev"
         tags.datadoghq.com/service: "python-service"
-        tags.datadoghq.com/version: "2.0.0"
+        tags.datadoghq.com/version: "2.1.0"
 
     spec:
       containers:
         - name: python-service
-          image: aliparvizi832/python-service:v2
+          image: aliparvizi832/python-service:v2.1.0
           imagePullPolicy: Always
 
           ports:
